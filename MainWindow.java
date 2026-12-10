@@ -18,17 +18,17 @@ public class MainWindow extends JFrame {
     private final DataStructures.DependencyGraph graph = new DataStructures.DependencyGraph();
     private final JLabel pageTitle = new JLabel("Panel general");
     private final JLabel pageSubtitle = new JLabel("Una vista clara de tus actividades.");
-    private final Color navy = new Color(25, 39, 62);
-    private final Color blue = new Color(49, 105, 190);
-    private final Color blueDark = new Color(35, 83, 155);
-    private final Color bg = new Color(245, 247, 251);
-    private final Color ink = new Color(42, 52, 68);
-    private final Color muted = new Color(111, 122, 139);
-    private final Color line = new Color(226, 231, 239);
+    private final Color navy = new Color(42, 45, 105);
+    private final Color blue = new Color(116, 86, 220);
+    private final Color blueDark = new Color(83, 61, 175);
+    private final Color bg = new Color(246, 247, 255);
+    private final Color ink = new Color(43, 48, 70);
+    private final Color muted = new Color(112, 116, 145);
+    private final Color line = new Color(225, 224, 244);
     private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public MainWindow() {
-        setTitle("Gestor de tareas");
+        setTitle("TaskFlow | Gestor de tareas");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1180, 760);
         setMinimumSize(new Dimension(980, 650));
@@ -47,9 +47,9 @@ public class MainWindow extends JFrame {
         content.add(homePanel(), "inicio");
         content.add(tasksPanel(), "tareas");
         content.add(projectsPanel(), "proyectos");
-        content.add(textPanel("Cola de trabajo", "Tareas pendientes ordenadas por prioridad y fecha.", "cola"), "cola");
-        content.add(textPanel("Árbol por fechas", "Recorrido de las tareas ordenadas por fecha límite.", "arbol"), "arbol");
-        content.add(textPanel("Dependencias", "Consulta y administra qué tareas necesitan otras tareas previas.", "grafo"), "grafo");
+        content.add(textPanel("Tareas prioritarias", "Actividades pendientes organizadas por importancia y fecha.", "cola"), "cola");
+        content.add(textPanel("Calendario de entregas", "Consulta tus actividades ordenadas por fecha límite.", "arbol"), "arbol");
+        content.add(textPanel("Relaciones entre tareas", "Consulta qué actividades necesitan que otras se completen primero.", "grafo"), "grafo");
         content.add(searchPanel(), "buscar");
         workspace.add(content, BorderLayout.CENTER);
         root.add(workspace, BorderLayout.CENTER);
@@ -64,7 +64,7 @@ public class MainWindow extends JFrame {
         side.setLayout(new BoxLayout(side, BoxLayout.Y_AXIS));
 
         JLabel mark = new JLabel("✓");
-        mark.setOpaque(true); mark.setBackground(new Color(57, 119, 205)); mark.setForeground(Color.WHITE);
+        mark.setOpaque(true); mark.setBackground(new Color(35, 190, 180)); mark.setForeground(Color.BLACK);
         mark.setFont(new Font("SansSerif", Font.BOLD, 22)); mark.setHorizontalAlignment(SwingConstants.CENTER);
         mark.setPreferredSize(new Dimension(42, 42)); mark.setMaximumSize(new Dimension(42, 42));
         JLabel brand = new JLabel("  TASKFLOW"); brand.setForeground(Color.WHITE);
@@ -83,10 +83,10 @@ public class MainWindow extends JFrame {
         JLabel tools = new JLabel("HERRAMIENTAS"); tools.setForeground(new Color(139, 157, 183));
         tools.setFont(new Font("SansSerif", Font.BOLD, 10)); tools.setBorder(new EmptyBorder(27, 12, 10, 0));
         tools.setAlignmentX(Component.LEFT_ALIGNMENT); side.add(tools);
-        addNav(side, "⇧", "Cola de trabajo", "cola");
-        addNav(side, "⌁", "Árbol por fechas", "arbol");
-        addNav(side, "◇", "Dependencias", "grafo");
-        addNav(side, "⌕", "Buscar y ordenar", "buscar");
+        addNav(side, "★", "Tareas prioritarias", "cola");
+        addNav(side, "▦", "Calendario de entregas", "arbol");
+        addNav(side, "↔", "Relaciones de tareas", "grafo");
+        addNav(side, "⌕", "Explorar tareas", "buscar");
         side.add(Box.createVerticalGlue());
         JLabel footer = new JLabel("GESTOR DE TAREAS  ·  JAVA");
         footer.setForeground(new Color(139, 157, 183)); footer.setFont(new Font("SansSerif", Font.PLAIN, 9));
@@ -98,9 +98,16 @@ public class MainWindow extends JFrame {
         JButton b = new JButton("  " + icon + "     " + label);
         b.setAlignmentX(Component.LEFT_ALIGNMENT); b.setMaximumSize(new Dimension(205, 43));
         b.setPreferredSize(new Dimension(205, 43)); b.setHorizontalAlignment(SwingConstants.LEFT);
-        b.setFont(new Font("SansSerif", Font.PLAIN, 13)); b.setForeground(Color.BLACK);
-        b.setBackground(new Color(235, 241, 250)); b.setBorder(new EmptyBorder(0, 10, 0, 5)); b.setFocusPainted(false);
+        b.setFont(new Font("SansSerif", Font.BOLD, 12)); b.setForeground(Color.BLACK);
+        b.setBackground(new Color(225, 220, 255)); b.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(176, 163, 238), 1, true), new EmptyBorder(0, 10, 0, 5)));
+        b.setFocusPainted(false);
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); b.setOpaque(true);
+        Color navNormal = b.getBackground();
+        b.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseEntered(java.awt.event.MouseEvent e) { b.setBackground(new Color(190, 239, 234)); }
+            @Override public void mouseExited(java.awt.event.MouseEvent e) { b.setBackground(navNormal); }
+        });
         b.addActionListener(e -> {
             refreshTasks(); cards.show(content, key);
             pageTitle.setText(label);
@@ -114,9 +121,9 @@ public class MainWindow extends JFrame {
             case "inicio" -> "Una vista clara de tus actividades.";
             case "tareas" -> "Crea, consulta y actualiza tus actividades.";
             case "proyectos" -> "Agrupa tus tareas en proyectos.";
-            case "cola" -> "Pendientes ordenadas por prioridad y fecha.";
-            case "arbol" -> "Tareas organizadas mediante un árbol por fechas.";
-            case "grafo" -> "Relaciones y requisitos entre actividades.";
+            case "cola" -> "Identifica qué actividad conviene atender primero.";
+            case "arbol" -> "Consulta tus entregas en orden cronológico.";
+            case "grafo" -> "Visualiza los requisitos entre tus actividades.";
             default -> "Encuentra tareas y consulta diferentes ordenamientos.";
         };
     }
@@ -142,9 +149,9 @@ public class MainWindow extends JFrame {
     private JPanel homePanel() {
         JPanel p = pageBody();
         JPanel top = new JPanel(new GridLayout(1, 3, 15, 15)); top.setOpaque(false);
-        top.add(statCard("TOTAL DE TAREAS", () -> String.valueOf(data.tasks.size()), "▤", new Color(49, 105, 190)));
-        top.add(statCard("PENDIENTES", () -> String.valueOf(data.tasks.stream().filter(t -> !t.isCompleted()).count()), "◷", new Color(220, 148, 52)));
-        top.add(statCard("COMPLETADAS", () -> String.valueOf(data.tasks.stream().filter(Task::isCompleted).count()), "✓", new Color(47, 155, 117)));
+        top.add(statCard("TOTAL DE TAREAS", () -> String.valueOf(data.tasks.size()), "▤", new Color(116, 86, 220)));
+        top.add(statCard("PENDIENTES", () -> String.valueOf(data.tasks.stream().filter(t -> !t.isCompleted()).count()), "◷", new Color(244, 165, 66)));
+        top.add(statCard("COMPLETADAS", () -> String.valueOf(data.tasks.stream().filter(Task::isCompleted).count()), "✓", new Color(35, 174, 153)));
         JPanel center = new JPanel(new BorderLayout(12, 12)); center.setOpaque(false);
         JLabel section = sectionTitle("Próximas tareas", "Actividades ordenadas por fecha de entrega");
         DefaultListModel<Task> upcomingModel = new DefaultListModel<>();
@@ -158,7 +165,7 @@ public class MainWindow extends JFrame {
 
     private JPanel statCard(String name, java.util.function.Supplier<String> value, String symbol, Color accent) {
         JPanel c = new JPanel(new BorderLayout(12, 8)); c.setBackground(Color.WHITE);
-        c.setBorder(BorderFactory.createCompoundBorder(new LineBorder(line, 1, true), new EmptyBorder(18, 20, 18, 20)));
+        c.setBorder(BorderFactory.createCompoundBorder(new LineBorder(accent, 2, true), new EmptyBorder(18, 20, 18, 20)));
         JLabel n = new JLabel(name); n.setForeground(muted); n.setFont(new Font("SansSerif", Font.BOLD, 10));
         JLabel v = new JLabel(value.get()); v.setForeground(navy); v.setFont(new Font("SansSerif", Font.BOLD, 30));
         JLabel ico = new JLabel(symbol); ico.setOpaque(true); ico.setBackground(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 25));
@@ -262,7 +269,7 @@ public class MainWindow extends JFrame {
 
     private JLabel sectionTitle(String title, String subtitle) {
         JLabel label = new JLabel("<html><div style='font-size:15px;font-weight:700;color:#19273e'>" + title
-                + "</div><div style='font-size:11px;color:#6f7a8b;margin-top:4px'>" + subtitle + "</div></html>");
+                + "</div><div style='font-size:11px;color:#707491;margin-top:4px'>" + subtitle + "</div></html>");
         return label;
     }
 
@@ -303,14 +310,15 @@ public class MainWindow extends JFrame {
         area.setText(b.length() == 0 ? "No se encontraron tareas." : b.toString()); area.setCaretPosition(0);
     }
     private void styleScroll(JScrollPane scroll) { scroll.setBorder(new LineBorder(line, 1, true)); scroll.getViewport().setBackground(Color.WHITE); }
-    private JButton primaryButton(String text) { return makeButton(text, blue, Color.BLACK); }
-    private JButton secondaryButton(String text) { return makeButton(text, new Color(235, 241, 250), Color.BLACK); }
-    private JButton dangerButton(String text) { return makeButton(text, new Color(252, 237, 237), Color.BLACK); }
+    private JButton primaryButton(String text) { return makeButton(text, new Color(205, 194, 255), Color.BLACK); }
+    private JButton secondaryButton(String text) { return makeButton(text, new Color(190, 239, 234), Color.BLACK); }
+    private JButton dangerButton(String text) { return makeButton(text, new Color(255, 213, 220), Color.BLACK); }
     private JButton makeButton(String text, Color back, Color fore) {
-        JButton b = new JButton(text); b.setFont(new Font("SansSerif", Font.BOLD, 11)); b.setForeground(fore); b.setBackground(back);
-        b.setFocusPainted(false); b.setBorder(new EmptyBorder(10, 14, 10, 14)); b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        JButton b = new JButton(text); b.setFont(new Font("SansSerif", Font.BOLD, 12)); b.setForeground(Color.BLACK); b.setBackground(back);
+        b.setFocusPainted(false); b.setBorder(BorderFactory.createCompoundBorder(new LineBorder(back.darker(), 1, true), new EmptyBorder(10, 14, 10, 14))); b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); b.setOpaque(true); b.setContentAreaFilled(true);
         return b;
     }
     private boolean confirm(String message) { return JOptionPane.showConfirmDialog(this, message, "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION; }
     private void info(String message) { JOptionPane.showMessageDialog(this, message, "Gestor de tareas", JOptionPane.INFORMATION_MESSAGE); }
 }
+
